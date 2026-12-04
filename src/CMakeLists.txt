@@ -21,10 +21,13 @@ set(LLAMA_CURL           OFF CACHE BOOL "" FORCE)
 
 add_subdirectory(${LLAMA_DIR} ${CMAKE_BINARY_DIR}/llama.cpp)
 
+# Build miniz through its own CMake project so its generated miniz_export.h
+# is created and supplied through the target's include directories.
+add_subdirectory(third_party/miniz ${CMAKE_BINARY_DIR}/miniz-build)
+
 add_library(lexa_jni SHARED
     jni_bridge.cpp
     tools_bridge.cpp
-    third_party/miniz/miniz.c
 )
 
 set_target_properties(lexa_jni PROPERTIES
@@ -36,11 +39,13 @@ target_include_directories(lexa_jni PRIVATE
     ${LLAMA_DIR}/include
     ${LLAMA_DIR}/ggml/include
     third_party/miniz
+    ${CMAKE_BINARY_DIR}/miniz-build
 )
 
 target_link_libraries(lexa_jni PRIVATE
     llama
     ggml
+    miniz
     android
     log
 )
